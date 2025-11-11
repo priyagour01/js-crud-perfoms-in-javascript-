@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple CRUD in JavaScript</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      background: white;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🧾 Simple JavaScript CRUD</h2>
+
+  <form id="userForm">
+    <input type="hidden" id="editIndex">
+    <input type="text" id="name" placeholder="Enter Name" required>
+    <input type="email" id="email" placeholder="Enter Email" required>
+    <button type="submit">Save</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="userList"></tbody>
+  </table>
+
+  <script>
+    // Load existing users from localStorage
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    // Display users
+    function showUsers() {
+      const tbody = document.getElementById("userList");
+      tbody.innerHTML = "";
+      users.forEach((user, index) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>
+              <button onclick="editUser(${index})">Edit</button>
+              <button onclick="deleteUser(${index})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // Add or Update user
+    document.getElementById("userForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const editIndex = document.getElementById("editIndex").value;
+
+      if (editIndex === "") {
+        // Create
+        users.push({ name, email });
+      } else {
+        // Update
+        users[editIndex] = { name, email };
+        document.getElementById("editIndex").value = "";
+      }
+
+      localStorage.setItem("users", JSON.stringify(users));
+      this.reset();
+      showUsers();
+    });
+
+    // Edit user
+    function editUser(index) {
+      document.getElementById("name").value = users[index].name;
+      document.getElementById("email").value = users[index].email;
+      document.getElementById("editIndex").value = index;
+    }
+
+    // Delete user
+    function deleteUser(index) {
+      if (confirm("Are you sure you want to delete this user?")) {
+        users.splice(index, 1);
+        localStorage.setItem("users", JSON.stringify(users));
+        showUsers();
+      }
+    }
+
+    // Initial display
+    showUsers();
+  </script>
+</body>
+</html>
